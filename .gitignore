@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 .DS_Store
 Thumbs.db
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+*.log
+旧版页面备份/

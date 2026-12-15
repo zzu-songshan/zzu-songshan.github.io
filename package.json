@@ -1,0 +1,17 @@
+{
+  "name": "songshan-guide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "嵩山班考入攻略，面向河南省内高校大一学生",
+  "scripts": {
+    "dev": "vitepress dev docs --port 5178 --host 127.0.0.1 --open",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs --port 5179"
+  },
+  "devDependencies": {
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "markdown-it-container": "^4.0.0",
+    "vitepress": "^1.6.4"
+  }
+}
