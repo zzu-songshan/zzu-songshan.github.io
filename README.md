@@ -60,13 +60,14 @@ python tools/paint.py    # 需要 numpy、scipy、pillow，约一分半钟
 
 ## 发布
 
-```bash
-npm run build   # 结果在 docs/.vitepress/dist
-```
+网站同时放在两个地址，都从这个仓库的 `main` 分支自动构建。改完推送到 `main`，一两分钟后两边都会更新。
 
-放在域名根目录，直接上传 `dist` 里的内容。放在 GitHub Pages 的项目页（`用户名.github.io/仓库名/`），构建前把环境变量 `SITE_BASE` 设成 `/仓库名/`，前后都要有斜杠。
+- **Cloudflare Pages**：https://zzu-songshan.pages.dev 。后台的构建命令是 `npm run build`，输出目录是 `docs/.vitepress/dist`，Node 版本读 `.node-version`。
+- **GitHub Pages**：https://zzu-songshan.github.io 。由 `.github/workflows/pages.yml` 构建发布，仓库设置里 Pages 的来源要选 GitHub Actions。
 
-建好 GitHub 仓库以后，把地址填进 `docs/.vitepress/config.mjs` 开头的 `REPO`，导航栏会出现 GitHub 图标。
+想在本地看打包结果，运行 `npm run build`，结果在 `docs/.vitepress/dist`。以后如果改放到项目页（`用户名.github.io/仓库名/`），构建前把环境变量 `SITE_BASE` 设成 `/仓库名/`，前后都要有斜杠。
+
+仓库地址填在 `docs/.vitepress/config.mjs` 开头的 `REPO`，导航栏的 GitHub 图标指向它。
 
 站标是郑州大学校徽，取自郑大官网“文化标识”页（https://www.zzu.edu.cn/xxgk/whbs.htm）：导航栏里的校徽是会动的组件 `docs/.vitepress/theme/components/Emblem.vue`：校徽拆成外圈、“人”字、云带三张蒙版（同目录 `emblem/`），外圈转入、“人”字升起、云带扫过，深色模式自动反白；`docs/public/emblem-light.png` 只用作浏览器标签页图标。原来的“嵩”字印章在 `旧版页面备份/嵩字印章-icon.svg`。`旧版页面备份/` 是改版前的页面，已写进 `.gitignore`，不会被推上去。
 
