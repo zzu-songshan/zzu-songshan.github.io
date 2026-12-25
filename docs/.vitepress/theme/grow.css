@@ -1,0 +1,91 @@
+/* 点开搜索、菜单、目录、本页内容时，面板从按下的那颗按钮长出来，关掉再缩回去。
+   按钮在哪儿由 grow.js 记着：--bt --br --bb --bl 是它离四条边多远，--bx --by 是它的正中，--bw 是它多宽，--bf 是正中离最远的角多远 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 一根不回弹的弹簧，和倒着放时用的那一根 */
+  :root { --swell: linear(0, 0.122, 0.337, 0.537, 0.691, 0.801, 0.874, 0.922, 0.952, 0.971, 0.983, 0.99, 0.994, 0.997, 1); --ebb: linear(0, 0.003, 0.006, 0.01, 0.017, 0.029, 0.048, 0.078, 0.126, 0.199, 0.309, 0.463, 0.663, 0.878, 1); }
+
+  /* ---------- 玻璃版：按钮自己鼓成一块面板 ---------- */
+  /* --grown 从 0 到 1 是从按钮长到铺满，--bend 是四角的弯，铺满前一直弯着。边上一圈亮的跟着一起长，铺满了才化掉 */
+  [data-glass] body :is(.VPNavScreen, .VPLocalSearchBox .shell) { --left: calc(1 - var(--grown)); clip-path: inset(calc(var(--bt, 10px) * var(--left)) calc(var(--br, 10px) * var(--left)) calc(var(--bb, 100vh - 50px) * var(--left)) calc(var(--bl, 100vw - 100px) * var(--left)) round var(--bend)); }
+  [data-glass] body :is(.VPNavScreen, .VPLocalSearchBox .shell)::after { content: ''; position: absolute; z-index: 3; inset: calc(var(--bt, 10px) * var(--left)) calc(var(--br, 10px) * var(--left)) calc(var(--bb, 100vh - 50px) * var(--left)) calc(var(--bl, 100vw - 100px) * var(--left)); border-radius: var(--bend); opacity: 0; pointer-events: none; box-shadow: inset 0 0 0 1px var(--g-lit), inset 0 0 34px var(--g-dim); }
+  /* 电脑上的搜索框不铺满屏幕，就地弹出来，影子留着不裁 */
+  @media (min-width: 768px) and (min-height: 481px) { [data-glass] body .VPLocalSearchBox .shell { clip-path: none; } [data-glass] body .VPLocalSearchBox .shell::after { display: none; } }
+  @keyframes g-swell { from { --grown: 0; } }
+  @keyframes g-bend { from { --bend: 24px; } 60% { --bend: 46px; } }
+  @keyframes g-rim { from, 60% { opacity: 1; } }
+  [data-glass] body .VPNavScreen.fade-enter-active { transition: none; animation: g-swell 0.56s var(--swell), g-bend 0.56s linear; }
+  [data-glass] body .VPNavScreen.fade-leave-active { transition: none; animation: g-swell 0.36s var(--ebb) reverse forwards, g-bend 0.36s linear reverse forwards; }
+  [data-glass] body .VPNavScreen:is(.fade-enter-from, .fade-leave-to) { opacity: 1; }
+  [data-glass] body .VPNavScreen.fade-enter-active::after { animation: g-rim 0.56s; }
+  [data-glass] body .VPNavScreen.fade-leave-active::after { animation: g-rim 0.36s reverse forwards; }
+
+  /* 本页内容：面板的右上角就是那颗按钮，念到哪一节的字留在原处当面板的头一行 */
+  [data-glass] .VPLocalNavOutlineDropdown .items { clip-path: inset(-60px -40px -90px round 42px); }
+  [data-glass] body .VPLocalNavOutlineDropdown .items.flyout-enter-active { transform-origin: calc(100% - 40px) 20px; transition: clip-path 0.5s var(--swell), transform 0.62s var(--jelly); }
+  [data-glass] body .VPLocalNavOutlineDropdown .items.flyout-leave-active { transition: clip-path 0.34s var(--swell), opacity 0.12s 0.22s; }
+  [data-glass] body .VPLocalNavOutlineDropdown .items:is(.flyout-enter-from, .flyout-leave-to) { opacity: 1; transform: scale(0.94); clip-path: inset(0 0 calc(100% - 40px) calc(100% - var(--bw, 110px)) round 20px); }
+  [data-glass] body .VPLocalNavOutlineDropdown .items.flyout-leave-to { opacity: 0; transform: none; }
+  [data-glass] .items:is(.flyout-enter-active, .flyout-leave-active) > * { transition: opacity 0.3s, filter 0.3s; }
+  [data-glass] .items:is(.flyout-enter-from, .flyout-leave-to) > * { opacity: 0; filter: blur(8px); }
+
+  /* 平板横过来时，这颗按钮在左边 */
+  @media (min-width: 960px) {
+    [data-glass] body .VPLocalNavOutlineDropdown .items.flyout-enter-active { transform-origin: 40px 20px; }
+    [data-glass] body .VPLocalNavOutlineDropdown .items:is(.flyout-enter-from, .flyout-leave-to) { clip-path: inset(0 calc(100% - var(--bw, 110px)) calc(100% - 40px) 0 round 20px); }
+  }
+
+  /* 左边的目录：同样从那颗按钮长出来 */
+  @media (max-width: 959px) {
+    [data-glass] .VPSidebar { visibility: hidden; opacity: 0; transform: none; clip-path: inset(calc(var(--bt, 70px) - 10px) calc(min(300px, 100vw - 76px) + 10px - var(--bl, 16px) - var(--bw, 86px)) calc(var(--bb, 700px) - 10px) calc(var(--bl, 16px) - 10px) round 20px); transition: clip-path 0.36s var(--swell), opacity 0.12s 0.22s, visibility 0s 0.36s; }
+    [data-glass] .VPSidebar.open { visibility: visible; opacity: 1; clip-path: inset(-60px -60px -60px -20px round 50px); transition: clip-path 0.56s var(--swell), opacity 0.1s, visibility 0s; }
+  }
+
+  /* ---------- 普通版：一滴墨从按钮那里洇开，铺成一页 ---------- */
+  @keyframes wick { from { --wet: 0px; } to { --wet: var(--bf, 150vmax); } }
+  html:not([data-glass]) body .VPNavScreen:is(.fade-enter-active, .fade-leave-active) { transition: none; animation: wick 0.62s cubic-bezier(0.4, 0.1, 0.3, 1); --drop: circle at var(--bx, 90%) calc(var(--by, 30px) - var(--vp-nav-height)); -webkit-mask: radial-gradient(var(--drop), #000 calc(var(--wet) - 90px), transparent var(--wet)); mask: radial-gradient(var(--drop), #000 calc(var(--wet) - 90px), transparent var(--wet)); }
+  html:not([data-glass]) body .VPNavScreen.fade-leave-active { animation: wick 0.36s cubic-bezier(0.7, 0, 0.6, 0.9) reverse forwards; }
+  html:not([data-glass]) body .VPNavScreen:is(.fade-enter-from, .fade-leave-to) { opacity: 1; }
+  /* 本页内容像一幅卷轴，从横线底下放下来 */
+  html:not([data-glass]) .VPLocalNavOutlineDropdown .items { clip-path: inset(0 -40px -60px); }
+  html:not([data-glass]) body .VPLocalNavOutlineDropdown .items.flyout-enter-active { transition: clip-path 0.55s var(--swell); }
+  html:not([data-glass]) body .VPLocalNavOutlineDropdown .items.flyout-leave-active { transition: clip-path 0.3s var(--swell); }
+  html:not([data-glass]) body .VPLocalNavOutlineDropdown .items:is(.flyout-enter-from, .flyout-leave-to) { opacity: 1; transform: none; clip-path: inset(0 -40px 100%); }
+
+  /* ---------- 搜索 ---------- */
+  @keyframes dim { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-16px) scale(0.965); } }
+  body .VPLocalSearchBox .backdrop { animation: dim 0.4s; }
+  body .VPLocalSearchBox .shell { animation: pop 0.5s var(--jelly); }
+  body .VPLocalSearchBox.gone { pointer-events: none; }
+  body .VPLocalSearchBox.gone .backdrop { animation: dim 0.3s reverse forwards; }
+  body .VPLocalSearchBox.gone .shell { animation: pop 0.24s reverse forwards; }
+  /* 铺满屏幕的那种 */
+  @media (max-width: 767px), (max-height: 480px) {
+    [data-glass] body .VPLocalSearchBox .shell { animation: g-swell 0.56s var(--swell), g-bend 0.56s linear; }
+    [data-glass] body .VPLocalSearchBox .shell::after { animation: g-rim 0.56s; }
+    [data-glass] body .VPLocalSearchBox.gone .shell { animation: g-swell 0.36s var(--ebb) reverse forwards, g-bend 0.36s linear reverse forwards, dim 0.13s 0.2s linear reverse forwards; }
+    [data-glass] body .VPLocalSearchBox.gone .shell::after { animation: g-rim 0.36s reverse forwards; }
+    html:not([data-glass]) body .VPLocalSearchBox .shell { --drop: circle at var(--bx, 90%) var(--by, 30px); animation: wick 0.62s cubic-bezier(0.4, 0.1, 0.3, 1), dim 0.2s; }
+    html:not([data-glass]) body .VPLocalSearchBox.gone .shell { animation: wick 0.36s cubic-bezier(0.7, 0, 0.6, 0.9) reverse forwards; }
+    /* 刚点开的一会儿才蒙这层，省得翻结果时一直蒙着 */
+    html:not([data-glass]) body :is(:root[data-fresh] .VPLocalSearchBox, .VPLocalSearchBox.gone) .shell { -webkit-mask: radial-gradient(var(--drop), #000 calc(var(--wet) - 90px), transparent var(--wet)); mask: radial-gradient(var(--drop), #000 calc(var(--wet) - 90px), transparent var(--wet)); }
+  }
+
+  /* 面板开了，里面的字一行接一行跟上来 */
+  @keyframes come { from { opacity: 0; transform: translateY(18px); } }
+  .VPNavScreen.fade-enter-active :is(.VPNavScreenMenuLink, .VPNavScreenAppearance, .stir-row, .VPNavScreenSocialLinks) { animation: come 0.6s calc(0.08s + var(--n, 5) * 0.045s) var(--jelly) backwards; }
+  .VPNavScreenMenuLink:nth-child(1) { --n: 0; } .VPNavScreenMenuLink:nth-child(2) { --n: 1; } .VPNavScreenMenuLink:nth-child(3) { --n: 2; } .VPNavScreenMenuLink:nth-child(4) { --n: 3; }
+  @media (max-width: 959px) {
+    .VPSidebar.open .group { animation: come 0.55s calc(0.06s + var(--n, 4) * 0.05s) var(--jelly) backwards; }
+    .VPSidebar .group:nth-of-type(1) { --n: 0; } .VPSidebar .group:nth-of-type(2) { --n: 1; } .VPSidebar .group:nth-of-type(3) { --n: 2; } .VPSidebar .group:nth-of-type(4) { --n: 3; }
+  }
+}
+
+/* 玻璃版的“本页内容”：按钮的字压在面板头一行的右边，点它还能收起来 */
+[data-glass] .VPLocalNavOutlineDropdown .items { top: 6px !important; }
+[data-glass] .VPLocalNavOutlineDropdown .top-link { line-height: 40px; }
+@media (min-width: 960px) { [data-glass] .VPLocalNavOutlineDropdown .top-link { text-align: right; } }
+[data-glass] body .VPLocalNavOutlineDropdown > button.open { z-index: 2; background: none !important; box-shadow: none !important; }
+[data-glass] body .VPLocalNavOutlineDropdown > button.open::before, [data-glass] body .VPLocalNavOutlineDropdown > button.open::after, [data-glass] body .VPLocalNavOutlineDropdown > button.open .menu-text::before { opacity: 0 !important; }
+@property --grown { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --bend { syntax: '<length>'; inherits: true; initial-value: 0px; }

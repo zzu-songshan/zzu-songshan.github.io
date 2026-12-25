@@ -1,104 +1,109 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { Drawn } from '../drawn.js'
+import { layers, total } from '../people.js'
+import { Ph } from '../phrase.js'
+import { folds, UNIT, RISE } from '../ridge.js'
 
-// 山脚剖面：厚度 = 人数，新年份压在老年份上面
-const layers = [
-  { y: 2026, ch: 'ext', n: 10, name: '省内高校', note: '计划 10 人，公示 10 人。当年的校内选拔简章没有查到。' },
-  { y: 2025, ch: 'ext', n: 20, name: '省内高校', note: '第一次向省内其他高校开放，计划 20 人，录取 20 人。' },
-  { y: 2025, ch: 'zzu', n: 30, name: '郑大校内', note: '计划 30 人，录取 30 人。同年高考另招 50 人，不计入本图。' },
-  { y: 2024, ch: 'zzu', n: 30, name: '郑大校内', plan: true, note: '这是计划数，当年的录取公示没有查到。' },
-  { y: 2023, ch: 'zzu', n: 18, name: '郑大校内', note: '7 月计划 30 人，公示 15 人；8 月加选，计划 10 人，公示 3 人。' },
-  { y: 2022, ch: 'zzu', n: 24, name: '郑大校内', note: '计划 30 人，公示 24 人。' },
-  { y: 2021, ch: 'zzu', n: 30, name: '郑大校内', note: '第一届，计划 30 人，公示 30 人。当年在信息工程大学上课。' }
-]
-const FILL = ['#1b5a9b', '#22699f', '#23736f', '#216a62', '#1d6156', '#19564c', '#144a42']
-const total = layers.reduce((s, l) => s + l.n, 0)
-
-// 画布横向 100，纵向一个单位等于一人。褶皱每层共用，另加一点各自的起伏
-const fold = (t) => 2.1 * Math.sin(t * 5.2 + 0.6) + 1.1 * Math.sin(t * 11 + 2.2)
-const own = (t, i) => 0.34 * Math.sin(t * 23 + i * 2.1) + 0.2 * Math.sin(t * 41 + i * 4.7)
-const PAD = 5
-const curve = (y, i) => Array.from({ length: 61 }, (_, k) => [(k / 60) * 100, y + PAD + fold(k / 60) + own(k / 60, i)])
-const str = (pts) => pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')
+// 山脚剖面：一根线一个人，厚度就是人数，新年份压在老年份上面
 let acc = 0
-const beds = layers.map((l, i) => {
-  const a = acc
+const beds = layers.map((l) => {
+  const top = acc
   acc += l.n
-  const bottom = i === layers.length - 1 ? [[100, total + PAD * 2], [0, total + PAD * 2]] : curve(acc + 0.4, i + 1).reverse()
-  const seams = Math.round(l.n / 6)
-  return {
-    ...l,
-    top: a,
-    d: `M${str(curve(a, i))}L${str(bottom)}Z`,
-    edge: `M${str(curve(a, i))}`,
-    seams: Array.from({ length: seams }, (_, k) => `M${str(curve(a + (l.n * (k + 1)) / (seams + 1), i + (k + 1) / (seams + 1)))}`)
-  }
+  return { ...l, at: top }
 })
-const [L, M, R] = [0.1, 0.45, 0.92].map((t) => fold(t).toFixed(2))
-const on = ref(1)
+// 一开始选中的，是第一次向省内其他高校开放的那一年
+const on = ref(layers.map((l) => l.ch).lastIndexOf('ext'))
 const cur = computed(() => layers[on.value])
 </script>
 
 <template>
-  <figure class="strata" :style="{ '--all': total + PAD * 2 }" aria-label="2021 至 2026 年大一选拔进入嵩山班的人数">
+  <figure class="strata" :style="{ '--all': total, '--rise': RISE }" :aria-label="`${layers[layers.length - 1].y} 至 ${layers[0].y} 年大一选拔进入嵩山班的人数`">
     <div class="cut">
-      <svg :viewBox="`0 0 100 ${total + PAD * 2}`" preserveAspectRatio="none" aria-hidden="true">
-        <g v-for="(b, i) in beds" :key="i" :class="{ on: on === i }">
-          <path :d="b.d" :fill="FILL[i]" />
-          <path v-for="(s, k) in b.seams" :key="k" :d="s" :class="['seam', { plan: b.plan }]" />
-          <path :d="b.edge" class="edge" />
-        </g>
+      <svg :viewBox="`0 0 6400 ${(total + RISE) * UNIT * 10}`" preserveAspectRatio="none" aria-hidden="true">
+        <Drawn v-for="(b, i) in beds" :key="i" tag="g" :class="[b.ch, { plan: b.plan, on: on === i }]" :draw="() => folds()[i]" />
       </svg>
       <button
-        v-for="(b, i) in beds" :key="i" type="button" :class="['bed', { on: on === i }]"
-        :style="{ '--t': b.top + PAD, '--n': b.n }" :aria-pressed="on === i"
+        v-for="(b, i) in beds" :key="i" type="button" :class="['bed', b.ch, { on: on === i, same: i && beds[i - 1].y === b.y }]"
+        :style="{ '--t': b.at, '--n': b.n }" :aria-pressed="on === i"
         :aria-label="`${b.y} 年${b.name}${b.n} 人。${b.note}`"
         @mouseenter="on = i" @focus="on = i" @click="on = i"
       >
-        <span class="yr" :style="{ '--o': L }">{{ i && beds[i - 1].y === b.y ? '' : b.y }}</span>
-        <span class="nm" :style="{ '--o': L }">{{ b.name }}{{ b.plan ? '（计划）' : '' }}</span>
-        <span class="note" :style="{ '--o': M }">{{ b.note }}</span>
-        <span class="num" :style="{ '--o': R }">{{ b.n }}<i>人</i></span>
+        <span class="yr">{{ i && beds[i - 1].y === b.y ? '' : b.y }}</span>
+        <span class="nm">{{ b.name }}{{ b.plan ? '（计划）' : '' }}</span>
+        <span class="note">{{ b.note }}</span>
+        <span class="num">{{ b.n }}<i>人</i></span>
       </button>
     </div>
-    <figcaption aria-live="polite"><b>{{ cur.y }} 年，{{ cur.name }}</b>{{ cur.note }}</figcaption>
+    <figcaption aria-live="polite"><b>{{ cur.y }} 年，{{ cur.name }}</b><Ph :t="cur.note" /></figcaption>
   </figure>
 </template>
 
 <style scoped>
-.strata { --u: 4.1px; margin: 0; }
+.strata { --u: 4px; --table: 700px; margin: 56px 0 0; }
 .cut { position: relative; height: calc(var(--all) * var(--u)); }
-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: filter 0.6s; }
-svg path { vector-effect: non-scaling-stroke; }
-g { transition: filter 0.3s; }
-g.on { filter: brightness(1.16) saturate(1.05); }
-.seam { fill: none; stroke: #fff; stroke-opacity: 0.11; stroke-width: 1; }
-.seam.plan { stroke-opacity: 0.34; stroke-dasharray: 7 7; }
-.edge { fill: none; stroke: #e6c987; stroke-opacity: 0.5; stroke-width: 1.4; }
-g:first-child .edge { stroke-opacity: 1; stroke-width: 2; }
-.bed {
-  position: absolute; left: 0; right: 0; top: calc(var(--t) * var(--u)); height: calc(var(--n) * var(--u));
-  padding: 0 max(32px, calc((100vw - 1200px) / 2 + 32px)); display: grid; grid-template-columns: 128px 150px 1fr auto;
-  align-items: center; text-align: left; color: #fff; cursor: pointer;
+svg {
+  position: absolute; left: calc(var(--edge) + var(--table)); right: 0; bottom: 0; width: calc(100% - var(--edge) - var(--table)); height: calc((var(--all) + var(--rise)) * var(--u));
+  display: block; pointer-events: none;
 }
-.bed span { transform: translateY(calc(var(--o) * var(--u))); line-height: 1; white-space: nowrap; }
-.yr { font-family: var(--display); font-weight: 900; font-size: 27px; }
-.nm { font-size: 16px; }
-.note { font-size: 15.5px; opacity: 0; translate: -10px 0; transition: opacity 0.3s, translate 0.3s; }
-.bed.on .note { opacity: 0.95; translate: 0 0; }
-.num { font-family: var(--display); font-weight: 900; font-size: 34px; }
-.num i { font: 500 14px/1 var(--vp-font-family-base); margin-left: 5px; }
-.bed:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+/* 每层最上面那根和左边的横线是同一根，其余的从纸里慢慢显出来。--k 是背光的程度，--f 是显出来几成 */
+svg { --line: var(--qing-line); }
+.ext { --line: var(--lan-line); }
+svg :deep(path) { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg :deep(stop) { stop-color: var(--line); stop-opacity: calc(var(--f) * (0.24 + 0.72 * var(--k))); }
+.dark svg :deep(stop) { stop-opacity: calc(var(--f) * (0.9 - 0.72 * var(--k))); }
+svg :deep(g g) { opacity: 0.8; transition: opacity 0.35s; }
+/* 只有计划数的那一年，线画得淡一些 */
+svg .plan :deep(g) { opacity: 0.42; }
+svg :deep(.top) { stroke: var(--line); }
+.cut:hover svg :deep(g g) { opacity: 0.4; }
+.cut:hover svg .on :deep(g) { opacity: 1; }
+/* 键盘走到哪一层也一样。单独写，不认 :has 的旧浏览器才不会连上面两句一起丢掉 */
+.cut:has(:focus-visible) svg :deep(g g) { opacity: 0.4; }
+.cut:has(:focus-visible) svg .on :deep(g) { opacity: 1; }
+
+.bed {
+  position: absolute; left: var(--edge); width: var(--table); top: calc(var(--t) * var(--u)); height: calc(var(--n) * var(--u));
+  display: grid; grid-template-columns: 80px 142px 1fr 54px; align-items: start; padding-top: 10px;
+  text-align: left; color: inherit; cursor: default;
+}
+.bed::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--qing-line); }
+.bed.ext::before { background: var(--lan-line); }
+/* 同一年的第二层，横线从名称那里起 */
+.bed.same::before { left: 80px; }
+.bed::after { content: ''; position: absolute; inset: 0 -100vw 0 calc(-1 * 100vw); }
+span { line-height: 1.35; }
+.yr { font-size: 21px; font-variant-numeric: lining-nums; }
+.nm { font-size: 16px; padding-top: 4px; white-space: nowrap; }
+.ext .nm { color: var(--lan-line); }
+.note { font: 13.5px/1.7 var(--hei); letter-spacing: var(--air); padding: 3px 8px 0 0; text-wrap: pretty; color: var(--ink-3); }
+.num { font-size: 23px; line-height: 1.2; text-align: right; }
+.num i { margin-left: 4px; font: 13px/1 var(--hei); color: var(--ink-3); }
 figcaption { display: none; }
-.dark svg { filter: brightness(0.82); }
 @media (max-width: 960px) {
-  .strata { --u: 3.4px; }
-  .bed { padding: 0 24px; grid-template-columns: 78px 1fr auto; }
+  .strata { --u: 3.5px; --table: min(236px * var(--tz), 100vw - 2 * var(--edge)); --y: calc(54px * var(--tz)); margin-top: 60px; }
+  .bed.same::before { left: var(--y); }
+  svg { width: max(320px, calc(100% - var(--edge) - var(--table))); right: auto; }
+  .bed { grid-template-columns: var(--y) minmax(0, 1fr) var(--y); padding-top: 6px; }
+  .bed::after { inset: 0 -100vw 0 calc(-1 * var(--edge)); }
+  .bed.on .nm, .bed.on .yr, .bed.on .num { font-weight: 600; }
+  svg .on :deep(g) { opacity: 1; }
   .note { display: none; }
-  .yr { font-size: 20px; }
-  .nm { font-size: 15px; }
-  .num { font-size: 25px; }
-  figcaption { display: block; padding: 18px 24px 0; font-size: 15px; line-height: 1.75; min-height: 5em; color: var(--vp-c-text-2); }
-  figcaption b { display: block; color: var(--vp-c-text-1); }
+  .yr { font-size: 17px; }
+  .nm { font-size: 14px; padding-top: 3px; }
+  /* 字被读者调大了，放不下就换行 */
+  [data-large] .nm { white-space: normal; }
+  .num { font-size: 18px; }
+  figcaption { display: block; margin: 26px var(--edge) 0; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15.5px; line-height: 1.9; min-height: 6.4em; color: var(--ink-2); text-wrap: pretty; }
+  figcaption b { display: block; font-weight: 600; color: var(--ink); }
+}
+
+/* 往下滚时，山从左边一点点铺到屏幕边上。动的只有盖在线上的一张纸，字一直都在 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes spread { to { transform: translateX(100%); } }
+    .cut { view-timeline: --cut; }
+    .cut::after { content: ''; position: absolute; left: calc(var(--edge) + var(--table)); right: 0; top: calc(-1 * var(--rise) * var(--u)); bottom: 0; background: linear-gradient(90deg, transparent, var(--paper) 36%); pointer-events: none; animation: spread 1ms linear both; animation-timeline: --cut; animation-range: entry 12% entry 92%; }
+  }
 }
 </style>

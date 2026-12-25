@@ -1,4 +1,5 @@
 ---
+pageClass: faq-page
 title: 常见问题
 checked: 2026 年 12 月 14 日
 ---

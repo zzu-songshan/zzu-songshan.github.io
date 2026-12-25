@@ -58,4 +58,10 @@ function replay() {
 @media (prefers-reduced-motion: reduce) {
   .emb i { animation: none; }
 }
+/* Windows 高对比度模式会抹掉底色，校徽正是拿底色画的：留着，换成系统的字色 */
+@media (forced-colors: active) {
+  .emb, .dark .emb { --emb-red: CanvasText; --emb-green: CanvasText; }
+  .emb i { forced-color-adjust: none; }
+  .disc { display: none; }
+}
 </style>

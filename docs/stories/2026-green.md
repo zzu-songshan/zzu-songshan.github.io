@@ -1,4 +1,5 @@
 ---
+pageClass: story-page
 title: 我是走绿色通道进来的
 ---
 

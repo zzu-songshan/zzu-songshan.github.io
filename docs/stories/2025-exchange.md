@@ -1,4 +1,5 @@
 ---
+pageClass: story-page
 title: 如果你在纠结，那就报吧
 checked: 2026 年 12 月 14 日
 ---

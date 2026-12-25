@@ -1,0 +1,4 @@
+# 只对 Cloudflare Pages 有用。assets 里的文件名都带指纹，内容一变名字就变，
+# 让浏览器一直留着，再来时不用挨个去问变了没有
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

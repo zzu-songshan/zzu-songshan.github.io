@@ -1,0 +1,95 @@
+/* 底下一层慢慢流动的水墨，上面浮着一页一页的正文。平时是方正的纸，四周一粗一细两道边，像宋版书的版框；
+   苹果设备上换成玻璃，料子写在 glass.css。--paper 是水墨的平均颜色，盖底的地方用它 */
+:root {
+  --paper: #eef5f3; --sky: #dcebe8; --ink-3: #4d5b5e; --zhu: #a03a25; --rule: rgba(42, 86, 88, 0.15); --rule-2: rgba(42, 86, 88, 0.36);
+  --r: 3px;
+  --g-page: rgba(253, 254, 253, 0.9);
+  --g-rim: inset 0 0 0 4px var(--slip), inset 0 0 0 4.75px rgba(29, 40, 41, 0.2), 0 0 0 0.5px rgba(29, 40, 41, 0.24);
+  --g-lift: 0 18px 34px -22px rgba(13, 30, 38, 0.4);
+  --s-1: #cbe4dc; --s-2: #cfe0ec;
+  --g-near: rgba(42, 122, 116, 0.5);
+}
+.dark {
+  --paper: #0f1b1e; --sky: #0c1719; --ink-3: #9aa9a8; --zhu: #e58468; --rule: rgba(190, 224, 220, 0.12); --rule-2: rgba(190, 224, 220, 0.28);
+  --g-page: rgba(20, 31, 34, 0.86);
+  --g-rim: inset 0 0 0 4px var(--slip), inset 0 0 0 4.75px rgba(171, 184, 183, 0.2), 0 0 0 0.5px rgba(171, 184, 183, 0.26);
+  --g-lift: 0 20px 38px -20px rgba(0, 0, 0, 0.75);
+  --s-1: #123030; --s-2: #13283b;
+  --g-near: rgba(147, 215, 200, 0.5);
+}
+:root, :root:is([data-scrolled], :has(.VPNavScreen)) { background: var(--paper); }
+:root body { background: none; }
+:root body::before { content: ''; position: fixed; z-index: -2; inset: 0; height: 100lvh; background: radial-gradient(70% 34% at 12% 26%, var(--s-1), transparent), radial-gradient(80% 40% at 96% 54%, var(--s-2), transparent), radial-gradient(70% 36% at 24% 96%, var(--s-1), transparent); }
+:root .scene { position: fixed; z-index: -1; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity 1.6s; pointer-events: none; }
+:root .scene[data-on] { opacity: 1; }
+:root .Layout { background: none; }
+:root .Layout:not(.home-page) { background: linear-gradient(var(--fade)) no-repeat 0 0 / 100% var(--high); }
+
+/* 每一节是一片玻璃。左右伸出去一点，里面的字和原来一样宽。底下的颜色本来就是化开的，不用再模糊，滚起来不费力 */
+:root :is(.leaf, .elig, .parts li, .kinds, .pager-link) { position: relative; border: 0 !important; border-radius: var(--r) !important; background: var(--g-page); box-shadow: var(--g-rim), var(--g-lift); }
+:root .vp-doc :is(.leaf, .elig) { --in: calc(var(--edge) - 8px); display: block; clear: both; margin: 14px calc(-1 * var(--in)) 0; padding: 26px var(--in) 28px; }
+:root .vp-doc .leaf > h2 { margin: 0 0 18px; padding-top: 0; }
+:root .vp-doc .leaf > :last-child { margin-bottom: 0; }
+:root .vp-doc h1 + p + :is(.leaf, .elig) { margin-top: 44px; }
+/* 玻璃页自己有边，表格顶上那两道粗细线就不要了 */
+:root .vp-doc :is(table, .rail .grid) { border-bottom: 0; }
+:root .vp-doc thead tr { border-top: 0; }
+:root .vp-doc th { padding-top: 0; box-shadow: none; }
+:root .vp-doc .leaf > table:last-child tr:last-child td { padding-bottom: 0; }
+:root .vp-doc .elig { padding-top: 12px; }
+:root .elig .out { border-bottom: 0; padding-bottom: 6px; }
+:root .vp-doc .leaf > .src:last-child, :root .vp-doc .leaf > .dls:last-child .dl:last-child { border-bottom: 0; padding-bottom: 0; }
+:root .faq-page .leaf > p:last-child { padding-bottom: 0; }
+:root .VPDocFooter .prev-next { gap: 12px; border: 0; padding-top: 0 !important; }
+:root .VPDocFooter .pager-link { padding: 16px 22px 18px !important; }
+@media (max-width: 767px) { :root .VPDocFooter .prev-next { margin-inline: calc(8px - var(--edge)); } }
+@media (min-width: 720px) {
+  :root .faq-page .leaf { display: grid; grid-template-columns: 14.4em minmax(0, 1fr); }
+  :root .faq-page .leaf > :nth-last-child(2) { padding-bottom: 0; }
+}
+@media (min-width: 768px) { :root .vp-doc :is(.leaf, .elig) { --in: 28px; } }
+@media (min-width: 960px) {
+  :root .vp-doc :is(.leaf, .elig) { margin-top: 18px; padding-block: 32px 34px; }
+  /* 左右两边也是玻璃，不画界行 */
+  :root .VPDoc > .container > .content::before, :root .VPDoc > .container > .content::after, :root .VPDoc > .container::before { display: none; }
+  :root .VPSidebar { padding-top: calc(var(--vp-nav-height) + 30px) !important; }
+  :root .VPSidebar .nav { margin: 0 8px 0 -28px; padding: 28px 12px 6px 28px; border-radius: var(--r); background: var(--g-page); box-shadow: var(--g-rim), var(--g-lift); }
+}
+@media (min-width: 1280px) {
+  :root .VPDoc .aside { padding-left: 0; }
+  :root .VPDoc .aside-container { margin-right: -28px; padding: 102px 28px 60px 12px; }
+  :root .VPDocAsideOutline .content { padding: 28px 18px 22px 26px; border-radius: var(--r); background: var(--g-page); box-shadow: var(--g-rim), var(--g-lift); }
+}
+
+/* 鼠标到了哪儿，附近的边就亮起来，见 show.js 的 glow。纸页亮的是两道边线，玻璃页亮的是最外面一圈 */
+@media (hover: hover) {
+  :root :is(.leaf, .elig, .parts li, .kinds, .pager-link)::after { content: ''; position: absolute; inset: 0; z-index: 1; padding: 5px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.5s; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0), var(--g-near), transparent); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  :root :is(.leaf, .elig, .parts li, .kinds, .pager-link)[data-near]::after { opacity: 1; }
+}
+
+/* 能按的东西是一张题签，里外两道边线 */
+html:not([data-glass]) .VPLocalNavOutlineDropdown > button { display: flex; align-items: center; height: 28px; }
+html:not([data-glass]) .VPLocalNavOutlineDropdown :is(.header, .outline) { background: none; }
+html:not([data-glass]) :is(.glass, .VPLocalNavOutlineDropdown .items) { border: 0; border-radius: 3px; background: var(--slip); box-shadow: inset 0 0 0 3px var(--slip), inset 0 0 0 4px var(--slip-line), 0 0 0 0.5px var(--slip-line), 0 14px 30px -12px rgba(13, 30, 38, 0.4); }
+@media (min-width: 768px) { html:not([data-glass]) .VPLocalSearchBox .shell { border-radius: 3px; background: var(--slip); box-shadow: inset 0 0 0 4px var(--slip), inset 0 0 0 5px var(--slip-line), 0 0 0 0.5px var(--slip-line), 0 30px 70px -20px rgba(13, 30, 38, 0.5); } }
+
+/* 首页：三样东西是三片玻璃，四种来路是一片 */
+:root .home .parts ol { gap: 20px; margin-inline: -26px; border: 0; }
+:root .home .parts li { padding: 30px 26px 28px; }
+:root .home .kinds { padding: 8px 26px; }
+:root .home .kinds div:first-child { border-top: 0; }
+@media (min-width: 720px) and (max-width: 960px) { :root .home .parts ol { gap: 12px; margin-inline: -20px; } :root .home .parts li { padding: 26px 16px 24px 18px; } }
+@media (max-width: 767px) {
+  :root .home :is(.parts ol, .kinds) { margin-inline: calc(8px - var(--edge)); }
+  :root .home .kinds { margin-top: 12px; padding: 8px calc(var(--edge) - 8px); }
+}
+@media (max-width: 719px) { :root .home .parts ol { gap: 12px; } :root .home .parts li:nth-child(n) { padding: 26px calc(var(--edge) - 8px) 24px; } }
+/* 人数图是盖一张纸再揭开的，底下换成了水墨，纸盖不住，改成从左往右画出来 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes g-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    :root .strata .cut::after { display: none; }
+    :root .strata .cut > svg { animation: g-draw 1ms linear both; animation-timeline: --cut; animation-range: entry 12% entry 92%; }
+  }
+}
+

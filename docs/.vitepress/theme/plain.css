@@ -1,0 +1,47 @@
+/* 打印，还有系统里开了增强对比度、降低透明度、高对比度模式的：装饰都收起来，把字看清楚。排在最后，好盖住前面的 */
+
+/* ---------- 降低透明度 ---------- */
+/* 玻璃和纸都换成实底。用 ?glass 特意来看玻璃的除外 */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-ask]) { --g-page: var(--slip); }
+  [data-glass]:not([data-ask]) { --g-top: var(--slip); --g-low: var(--slip); --g-sheet: var(--slip); --g-hair: var(--rule-2); }
+}
+
+/* ---------- 增强对比度 ---------- */
+/* 灰字和细线都加深一档，底下不铺水墨 */
+@media (prefers-contrast: more) {
+  :root:root { --paper: #fbfdfc; --sky: #f0f6f5; --slip: #fff; --ink: #0c1415; --ink-2: #2a3537; --ink-3: #3c494c; --rule: #aebfbc; --rule-2: #6f8380; --qing: #1c4a46; --g-rim: 0 0 0 1px var(--rule-2); }
+  :root:root.dark { --paper: #080e10; --sky: #0a1214; --slip: #10191b; --ink: #fff; --ink-2: #d5dedc; --ink-3: #b5c1c0; --rule: #42555a; --rule-2: #7d9297; --qing: #b4ddd4; }
+  :root .scene, :root body::before { display: none; }
+}
+
+/* ---------- Windows 高对比度模式 ---------- */
+/* 它会抹掉底色、影子和渐变。书页和玻璃补一道边；靠颜色画出来的小图标、色块和刻度让它们留着，选中的圆点换回系统自己的 */
+@media (forced-colors: active) {
+  :root .scene, :root body::before { display: none; }
+  :root :is(.leaf, .elig, .parts li, .kinds, .pager-link, .glass, .VPSidebar .nav, .VPDocAsideOutline .content, .VPLocalNavOutlineDropdown .items, .shell) { border: 1px solid !important; }
+  .dock .pill { border: 1px solid Highlight; }
+  :root .dock::before { display: none; }
+  .vp-icon, [class*='vpi-'], .VPNavBarMenuLink span::after, .VPSidebarItem .item::before, .rail .k::before, .rail .mk, .climb .now::after, .vp-doc a::after, .elig .scale, .elig .scale i { forced-color-adjust: none; }
+  .elig input[type='radio'] { appearance: auto !important; }
+  .vp-doc .cover { border: 1px solid; }
+}
+
+/* ---------- 打印 ---------- */
+/* 只留正文，印在白纸上，标签、色块、书皮的底色照样印出来。开着深色的先换成浅色，见 index.js */
+@media print {
+  :root:root {
+    print-color-adjust: exact;
+    --paper: #fff; --paper-2: #f4f6f5; --sky: #fff; --ink: #000; --ink-2: #333; --ink-3: #555; --rule: #cbd5d3; --rule-2: #8d9b98; --qing: #2a625d; --zhu: #b0412a;
+    --g-page: none; --g-rim: 0 0 transparent; --g-lift: 0 0 transparent; --r: 0;
+  }
+  .VPNav, .VPLocalNav, .VPSidebar, .VPDoc .aside, .VPDocFooter, .foot, .VPSkipLink, .dock, .stir, .rouse, .story-page .vp-doc::before, :root .scene, :root body::before { display: none !important; }
+  .VPContent, .VPDoc > .container > .content { padding: 0 !important; }
+  .VPDoc > .container > .content::before, .VPDoc > .container > .content::after { display: none !important; }
+  :root .vp-doc :is(.leaf, .elig) { margin: 36px 0 0; padding: 0; }
+  :root .home :is(.parts ol, .kinds) { margin-inline: 0; padding-inline: 0; }
+  :root .home .parts li { padding: 10px 0; }
+  .vp-doc h2, .vp-doc h3 { break-after: avoid; }
+  .vp-doc tr, .src, .dl, .rail, .strata, .home section { break-inside: avoid; }
+  .home .intro { break-before: page; }
+}

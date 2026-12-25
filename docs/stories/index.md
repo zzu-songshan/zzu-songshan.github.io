@@ -4,6 +4,9 @@ title: 心得
 
 <script setup>
 import { page } from '../.vitepress/theme/page.js'
+import { Drawn } from '../.vitepress/theme/drawn.js'
+import { Ph } from '../.vitepress/theme/phrase.js'
+import { cover } from '../.vitepress/theme/ridge.js'
 // 按人分组：目前是两位交流生
 const people = [
   {
@@ -25,12 +28,12 @@ const people = [
 
 目前有两位交流生写了心得，每人写自己那一年的事。政策会变，考题会变，当参考看。
 
-<div v-for="x in people" :key="x.who" class="person">
-  <p class="who"><b>{{ x.who }}</b><span>{{ x.meta }}</span></p>
-  <div class="tales">
+<div class="shelf">
+  <div v-for="(x, i) in people" :key="x.who" class="person">
+    <p class="who"><b>{{ x.who }}</b><span>{{ x.meta }}</span></p>
     <a v-for="y in x.items" :key="y.l" class="tale" :href="page(y.l)">
-      <b>{{ y.t }}</b>
-      <span class="d">{{ y.d }}</span>
+      <span class="cover"><Drawn viewBox="0 0 3600 2250" preserveAspectRatio="none" :draw="() => cover(i)" /><b>{{ y.t }}</b></span>
+      <span class="d"><Ph :t="y.d" /></span>
     </a>
   </div>
 </div>
